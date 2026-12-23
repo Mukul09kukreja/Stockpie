@@ -4,6 +4,18 @@ const path = require('node:path');
 
 const client = path.join(__dirname, '../../client');
 
+// Cache file contents keyed by path, invalidated when the file changes on
+// disk, so page requests do not re-read the same HTML on every hit.
+const cache = new Map();
+function readCached(file) {
+  const { mtimeMs } = fs.statSync(file);
+  const hit = cache.get(file);
+  if (hit && hit.mtimeMs === mtimeMs) return hit.text;
+  const text = fs.readFileSync(file, 'utf8');
+  cache.set(file, { mtimeMs, text });
+  return text;
+}
+
 // Existing pages request handlers. Each function receives an Express request and response.
 module.exports = function () {
   return {
@@ -13,8 +25,11 @@ module.exports = function () {
     renderPage: (req, res, next) => {
       const file = path.join(client, path.basename(req.path));
       if (!fs.existsSync(file)) return next();
-      let html = fs.readFileSync(file, 'utf8');
-      for (const part of ['header', 'footer']) html = html.replace(`<!-- shared:${part} -->`, fs.readFileSync(path.join(__dirname, '../partials', part + '.html'), 'utf8'));
+      let html = readCached(file);
+      for (const part of ['header', 'footer']) {
+        html = html.replace(`<!-- shared:${part} -->`, readCached(path.join(__dirname, '../partials', part + '.html')));
+      }
+      res.set('Cache-Control', 'no-cache');
       res.type('html').send(html);
     }
   };

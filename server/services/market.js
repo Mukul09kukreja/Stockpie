@@ -11,6 +11,11 @@ const helper = path.join(__dirname, '../helpers/yahoo_prices.py');
 class Market extends EventEmitter {
   constructor(config = process.env) {
     super();
+    // One listener per open browser tab; the default limit of 10 warns
+    // (and looks like a leak) as soon as a classroom opens the site.
+    // The stream controller caps total connections instead.
+    this.setMaxListeners(0);
+    this.refreshing = false;
     this.config = config;
     this.quotes = new Map();
     this.status = 'Yahoo Finance quotes are starting';
@@ -37,6 +42,8 @@ class Market extends EventEmitter {
   publish() { this.emit('update', this.payload()); }
 
   async refresh() {
+    if (this.refreshing) return; // never run two Python fetches at once
+    this.refreshing = true;
     try {
       const symbols = catalog.map(asset => ({ symbol: asset.symbol, ticker: `${asset.symbol}.NS` }));
       const python = this.config.YFINANCE_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
@@ -49,8 +56,10 @@ class Market extends EventEmitter {
         const quote = results[asset.symbol];
         if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) continue;
         this.quotes.set(asset.symbol, {
-          price: quote.price,
-          changePct: Number.isFinite(quote.changePct) ? quote.changePct : null,
+          // Round away float noise from the feed (e.g. 1101.9000244140625).
+          price: Math.round(quote.price * 100) / 100,
+          // Reject impossible daily moves (bad ticks / split artefacts).
+          changePct: Number.isFinite(quote.changePct) && Math.abs(quote.changePct) <= 100 ? quote.changePct : null,
           timestamp: Number.isFinite(Date.parse(quote.timestamp)) ? quote.timestamp : null,
           updatedAt: Date.now()
         });
@@ -66,6 +75,8 @@ class Market extends EventEmitter {
       } else {
         this.status = 'Yahoo Finance is temporarily unavailable. Try again later.';
       }
+    } finally {
+      this.refreshing = false;
     }
     this.publish();
   }

@@ -43,8 +43,8 @@
       document.getElementById(id).textContent = UI.money(portfolio[key]);
     }
     document.getElementById('portfolioStatus').textContent = API.market.status;
-    document.getElementById('holdingsBody').innerHTML = portfolio.positions.map(p => `<tr><td>${p.name} (${p.symbol})</td><td>${p.quantity}</td><td>${UI.money(p.averageBuyPrice)}</td><td>${UI.money(p.price)}${p.stale ? ' · stale' : ''}<br><small>${UI.quoteTime(p.timestamp)}</small></td><td>${UI.money(p.value)}</td><td class="${UI.trendClass(p.gain)}">${UI.money(p.gain)}</td></tr>`).join('') || '<tr><td colspan="6">No holdings yet.</td></tr>';
-    document.getElementById('tradeBody').innerHTML = portfolio.trades.map(t => `<tr><td>${UI.quoteTime(t.date)}</td><td>${t.side === 'buy' ? 'Buy' : 'Sell'}</td><td>${t.symbol}</td><td>${t.quantity}</td><td>${UI.money(t.price)}</td><td>${UI.money(t.realized)}</td></tr>`).join('') || '<tr><td colspan="6">No trades yet.</td></tr>';
+    document.getElementById('holdingsBody').innerHTML = portfolio.positions.map(p => `<tr><td>${UI.escapeHtml(p.name)} (${UI.escapeHtml(p.symbol)})</td><td>${p.quantity}</td><td>${UI.money(p.averageBuyPrice)}</td><td>${UI.money(p.price)}${p.stale ? ' · stale' : ''}<br><small>${UI.quoteTime(p.timestamp)}</small></td><td>${UI.money(p.value)}</td><td class="${UI.trendClass(p.gain)}">${UI.money(p.gain)}</td></tr>`).join('') || '<tr><td colspan="6">No holdings yet.</td></tr>';
+    document.getElementById('tradeBody').innerHTML = portfolio.trades.map(t => `<tr><td>${UI.quoteTime(t.date)}</td><td>${t.side === 'buy' ? 'Buy' : 'Sell'}</td><td>${UI.escapeHtml(t.symbol)}</td><td>${t.quantity}</td><td>${UI.money(t.price)}</td><td>${UI.money(t.realized)}</td></tr>`).join('') || '<tr><td colspan="6">No trades yet.</td></tr>';
     estimate();
   }
 

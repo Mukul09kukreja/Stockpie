@@ -33,7 +33,7 @@
     showMessage('');
   }
 
-  switchButton.addEventListener('click', () => { if (switchButton.disabled) return; mode = mode === 'signup' ? 'signin' : 'signup'; showMode(); });
+  switchButton.addEventListener('click', () => { if (switchButton.disabled) return; mode = mode === 'signup' ? 'signin' : 'signup'; password.value = ''; showMode(); });
   document.getElementById('revealPassword').addEventListener('click', event => {
     password.type = password.type === 'password' ? 'text' : 'password';
     event.target.textContent = password.type === 'password' ? 'Show' : 'Hide';
@@ -52,6 +52,7 @@
       else Store.remove('stockpie.username');
       if (mode === 'signup') {
         mode = 'signin';
+        password.value = '';
         showMode();
         showMessage(result.message, 'ok');
       } else location.href = 'portfolio.html' + (symbol ? '?symbol=' + encodeURIComponent(symbol) : '');

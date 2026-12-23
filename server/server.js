@@ -47,6 +47,10 @@ async function start() {
     throw error;
   }
 
+  // Build indexes (unique username) before accepting sign-ups, otherwise
+  // a fresh database can accept duplicate accounts until the index exists.
+  await require('./models/user').init();
+
   const market = new Market();
   market.start();
 

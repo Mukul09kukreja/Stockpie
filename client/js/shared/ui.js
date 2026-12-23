@@ -1,6 +1,11 @@
 // Ui: browser page behavior and helpers.
 // Small helpers used by several pages. UI keeps their names in one place.
 const UI = {
+  // Escape text before placing it in innerHTML, even for data that is
+  // normally trusted (stock names, stored holdings, article text).
+  escapeHtml: function (value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  },
   money: function (value) {
     if (value === null || value === undefined) return 'Unavailable';
     return value.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });

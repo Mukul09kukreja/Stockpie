@@ -12,8 +12,15 @@
     const query = search.value.trim().toLowerCase();
     const assets = API.market.assets || [];
     const rows = assets.filter(asset => (asset.name + asset.symbol).toLowerCase().includes(query));
-    rows.sort((a, b) => (sort === 'name' ? a.name.localeCompare(b.name) : (a[sort] || 0) - (b[sort] || 0)) * direction);
-    body.innerHTML = rows.map(asset => `<tr><td><span class="asset-name">${asset.name}</span></td><td><a href="portfolio.html?symbol=${asset.symbol}">${asset.symbol}</a></td><td>${UI.money(asset.price)}${asset.stale ? ' *' : ''}</td><td class="${UI.trendClass(asset.changePct)}">${asset.changePct === null ? '—' : UI.signedPct(asset.changePct)}</td><td>${UI.quoteTime(asset.timestamp)}</td></tr>`).join('') || `<tr><td colspan="5">${assets.length ? 'No supported stocks match your search.' : 'Market data is unavailable. Waiting for the feed to recover.'}</td></tr>`;
+    rows.sort((a, b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name) * direction;
+      // Missing prices/changes always sort last, never as if they were 0.
+      if (a[sort] === null && b[sort] === null) return 0;
+      if (a[sort] === null) return 1;
+      if (b[sort] === null) return -1;
+      return (a[sort] - b[sort]) * direction;
+    });
+    body.innerHTML = rows.map(asset => `<tr><td><span class="asset-name">${UI.escapeHtml(asset.name)}</span></td><td><a href="portfolio.html?symbol=${encodeURIComponent(asset.symbol)}">${UI.escapeHtml(asset.symbol)}</a></td><td>${UI.money(asset.price)}${asset.stale ? ' *' : ''}</td><td class="${UI.trendClass(asset.changePct)}">${asset.changePct === null ? '—' : UI.signedPct(asset.changePct)}</td><td>${UI.quoteTime(asset.timestamp)}</td></tr>`).join('') || `<tr><td colspan="5">${assets.length ? 'No supported stocks match your search.' : 'Market data is unavailable. Waiting for the feed to recover.'}</td></tr>`;
     document.getElementById('marketCount').textContent = `${rows.length} NSE stocks · INR · * last quote is stale`;
     headings.forEach(heading => {
       const selected = heading.dataset.sort === sort;

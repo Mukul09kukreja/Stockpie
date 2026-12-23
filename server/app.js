@@ -7,6 +7,7 @@ function createApp({ market, secret, production = false, store = new MongoSessio
   const app = express();
   app.disable('x-powered-by');
   if (production) app.set('trust proxy', 1);
+  require('./middleware/security-headers')(app);
   app.use(express.json({ limit: '10kb' }));
 
   const sessions = session({

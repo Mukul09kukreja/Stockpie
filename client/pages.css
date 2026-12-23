@@ -142,7 +142,7 @@ tbody tr:hover { background: #161616; }
 .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
 .summary-grid .index-card { padding: 18px; gap: 8px; }
 .summary-grid .index-card .tiny-label { font-size: 9px; }
-.summary-value { overflow-wrap: anywhere; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 600; }
+.summary-value { white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: clamp(15px, 1.55vw, 22px); font-weight: 600; letter-spacing: -0.5px; }
 .dash-block { margin-bottom: 14px; }
 @media (max-width: 900px) {.summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

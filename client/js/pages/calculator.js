@@ -6,9 +6,12 @@
   const years = document.getElementById('years');
   const saved = Store.get('stockpie.calculator', null);
   if (saved) {
-    initial.value = saved.start;
-    monthly.value = saved.monthly;
-    years.value = saved.years;
+    // Clamp saved values to each slider's range in case storage was edited.
+    const clamp = (slider, value) => Number.isFinite(value)
+      ? Math.min(Number(slider.max), Math.max(Number(slider.min), value)) : slider.value;
+    initial.value = clamp(initial, saved.start);
+    monthly.value = clamp(monthly, saved.monthly);
+    years.value = clamp(years, saved.years);
   }
   // Recalculate the projection from the current slider inputs.
   function update() {
@@ -25,11 +28,11 @@
     const invested = start + contribution * duration * 12;
     document.getElementById('initialOut').textContent = UI.money(start);
     document.getElementById('monthlyOut').textContent = UI.money(contribution);
-    document.getElementById('yearsOut').textContent = duration + ' years';
+    document.getElementById('yearsOut').textContent = duration + (duration === 1 ? ' year' : ' years');
     document.getElementById('finalValue').textContent = UI.money(balance);
     document.getElementById('invested').textContent = UI.money(invested);
     document.getElementById('growth').textContent = UI.money(balance - invested);
-    document.getElementById('calcNote').textContent = duration + ' years at an assumed 7% annual return';
+    document.getElementById('calcNote').textContent = duration + (duration === 1 ? ' year' : ' years') + ' at an assumed 7% annual return';
     UI.plot(document.getElementById('calcChart'), values);
     [initial, monthly, years].forEach(function (slider) {
       slider.style.setProperty('--fill', (slider.value - slider.min) / (slider.max - slider.min) * 100 + '%');
